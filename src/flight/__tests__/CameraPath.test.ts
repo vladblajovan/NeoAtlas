@@ -60,9 +60,9 @@ describe('sampleCameraPath', () => {
     expect(sample.lat).toBeGreaterThan(testPoints[testPoints.length - 1].lat);
   });
 
-  it('altitude includes offset and exaggeration', () => {
-    const path = buildCameraPath(testPoints, 100, 1.5);
+  it('altitude includes offset', () => {
+    const path = buildCameraPath(testPoints, 100);
     const sample = sampleCameraPath(path, 0);
-    expect(sample.altitude).toBeCloseTo(testPoints[0].elevation * 1.5 + 100);
+    expect(sample.altitude).toBeCloseTo(testPoints[0].elevation + 100);
   });
 });

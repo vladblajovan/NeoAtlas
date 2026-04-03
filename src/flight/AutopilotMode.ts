@@ -19,8 +19,10 @@ let handler: ScreenSpaceEventHandler | null = null;
 let pitchOffset = 0;
 let altitudeOffset = 0;
 let headingOffset = 0;
+let smoothedAltitude = 0; // smoothed to prevent jumps
 
 const BASE_ALTITUDE_ABOVE_GROUND = 100; // meters above terrain
+const ALTITUDE_SMOOTHING = 0.1; // lerp factor per frame (0=no change, 1=instant)
 
 export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   stopAutopilot();
@@ -37,6 +39,7 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   pitchOffset = 0;
   altitudeOffset = 0;
   headingOffset = 0;
+  smoothedAltitude = 0;
 
   // Use Cesium's own ScreenSpaceEventHandler for reliable input on the canvas
   handler = new ScreenSpaceEventHandler(viewer.canvas);
@@ -146,13 +149,20 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
       Cartographic.fromDegrees(sample.lng, sample.lat)
     );
 
-    // Use whichever is higher: pre-sampled elevation or real-time terrain
-    const groundLevel = Math.max(
-      terrainHeight ?? 0,
-      sample.altitude - cameraPath.altitudeOffset // raw elevation from path
-    );
+    // Use whichever is higher: real-time terrain or pre-sampled elevation
+    const rawElevation = sample.altitude - cameraPath.altitudeOffset;
+    const groundLevel = Math.max(terrainHeight ?? rawElevation, rawElevation);
 
-    const finalAltitude = groundLevel + BASE_ALTITUDE_ABOVE_GROUND + altitudeOffset;
+    const targetAltitude = groundLevel + BASE_ALTITUDE_ABOVE_GROUND + altitudeOffset;
+
+    // Smooth altitude transitions to prevent jarring jumps
+    if (smoothedAltitude === 0) {
+      smoothedAltitude = targetAltitude; // first frame: snap
+    } else {
+      smoothedAltitude += (targetAltitude - smoothedAltitude) * ALTITUDE_SMOOTHING;
+    }
+
+    const finalAltitude = smoothedAltitude;
 
     const finalHeading = sample.heading + headingOffset;
     const finalPitch = sample.pitch + pitchOffset;
