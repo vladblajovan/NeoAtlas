@@ -42,8 +42,14 @@ export default function GlobeViewer() {
 
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
-    // No vertical exaggeration — real terrain elevation is sufficient,
-    // and exaggeration causes route polyline to clip through terrain.
+    // Higher terrain/imagery detail — lower value = more detail (default is 2)
+    viewer.scene.globe.maximumScreenSpaceError = 1.5;
+
+    // Preload tiles in the flight direction for smoother flythrough
+    viewer.scene.globe.preloadSiblings = true;
+
+    // Better lighting on terrain slopes
+    viewer.scene.globe.enableLighting = true;
 
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;
