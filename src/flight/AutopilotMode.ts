@@ -144,13 +144,25 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
 
     const sample = sampleCameraPath(cameraPath, newProgress);
 
-    // Query real-time terrain height at current position
-    const terrainHeight = viewer.scene.globe.getHeight(
-      Cartographic.fromDegrees(sample.lng, sample.lat)
-    );
+    // Query terrain height — try globe first, fall back to scene sampling
+    let groundLevel = 0;
+    if (viewer.scene.globe.show) {
+      groundLevel = viewer.scene.globe.getHeight(
+        Cartographic.fromDegrees(sample.lng, sample.lat)
+      ) ?? 0;
+    } else {
+      // When using Google 3D Tiles (globe hidden), use scene.sampleHeight
+      // which works with 3D tilesets
+      try {
+        const h = viewer.scene.sampleHeight(
+          Cartographic.fromDegrees(sample.lng, sample.lat)
+        );
+        if (h !== undefined && h > 0) groundLevel = h;
+      } catch {
+        // sampleHeight can throw if tiles aren't loaded yet
+      }
+    }
 
-    // Use terrain height if available, otherwise a safe default
-    const groundLevel = terrainHeight ?? 0;
     const targetAltitude = groundLevel + BASE_ALTITUDE_ABOVE_GROUND + altitudeOffset;
 
     // Smooth altitude transitions to prevent jarring jumps
