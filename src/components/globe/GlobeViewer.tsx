@@ -42,6 +42,9 @@ export default function GlobeViewer() {
 
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
+    // Exaggerate terrain height for more dramatic visuals during flythrough
+    viewer.scene.verticalExaggeration = 1.5;
+
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;
       if (defined(cartographic)) {
