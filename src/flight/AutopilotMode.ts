@@ -60,7 +60,7 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
     const dx = movement.endPosition.x - movement.startPosition.x;
     const dy = movement.endPosition.y - movement.startPosition.y;
     headingOffset += dx * 0.3;
-    pitchOffset = Math.max(-60, Math.min(30, pitchOffset - dy * 0.3));
+    pitchOffset = Math.max(-55, Math.min(80, pitchOffset - dy * 0.3));
   }, ScreenSpaceEventType.MOUSE_MOVE);
 
   // Right drag = also look around
@@ -87,7 +87,7 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
     const dx = movement.endPosition.x - movement.startPosition.x;
     const dy = movement.endPosition.y - movement.startPosition.y;
     headingOffset += dx * 0.3;
-    pitchOffset = Math.max(-60, Math.min(30, pitchOffset - dy * 0.3));
+    pitchOffset = Math.max(-55, Math.min(80, pitchOffset - dy * 0.3));
   };
   const lookAroundDown = (movement: any) => {
     dragStart = { x: movement.position.x, y: movement.position.y };
