@@ -1,0 +1,16 @@
+{
+  "id": "pacific-coast",
+  "name": "Pacific Coast Highway",
+  "description": "Stunning coastal cliffs, Big Sur, and endless Pacific views.",
+  "waypoints": [
+    { "id": "pch-1", "label": "San Francisco", "coordinates": { "lat": 37.7749, "lng": -122.4194 } },
+    { "id": "pch-2", "label": "Santa Cruz", "coordinates": { "lat": 36.9741, "lng": -122.0308 } },
+    { "id": "pch-3", "label": "Big Sur", "coordinates": { "lat": 36.2704, "lng": -121.8081 } },
+    { "id": "pch-4", "label": "San Luis Obispo", "coordinates": { "lat": 35.2828, "lng": -120.6596 } },
+    { "id": "pch-5", "label": "Santa Barbara", "coordinates": { "lat": 34.4208, "lng": -119.6982 } },
+    { "id": "pch-6", "label": "San Diego", "coordinates": { "lat": 32.7157, "lng": -117.1611 } }
+  ],
+  "distance": "612 mi",
+  "gradient": "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+  "emoji": "🌊"
+}

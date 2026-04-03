@@ -1,0 +1,15 @@
+{
+  "id": "amalfi-coast",
+  "name": "Amalfi Coast",
+  "description": "Cliffside roads, Mediterranean sea, and colorful Italian coastal villages.",
+  "waypoints": [
+    { "id": "ac-1", "label": "Naples", "coordinates": { "lat": 40.8518, "lng": 14.2681 } },
+    { "id": "ac-2", "label": "Sorrento", "coordinates": { "lat": 40.6263, "lng": 14.3758 } },
+    { "id": "ac-3", "label": "Positano", "coordinates": { "lat": 40.6281, "lng": 14.485 } },
+    { "id": "ac-4", "label": "Amalfi", "coordinates": { "lat": 40.6341, "lng": 14.6027 } },
+    { "id": "ac-5", "label": "Salerno", "coordinates": { "lat": 40.6824, "lng": 14.7681 } }
+  ],
+  "distance": "78 mi",
+  "gradient": "linear-gradient(135deg, #ec4899, #be185d)",
+  "emoji": "🌸"
+}

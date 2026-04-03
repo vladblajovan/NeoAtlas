@@ -1,0 +1,15 @@
+{
+  "id": "great-ocean-road",
+  "name": "Great Ocean Road",
+  "description": "Australia's iconic coastal drive with the Twelve Apostles rock formations.",
+  "waypoints": [
+    { "id": "gor-1", "label": "Melbourne", "coordinates": { "lat": -37.8136, "lng": 144.9631 } },
+    { "id": "gor-2", "label": "Torquay", "coordinates": { "lat": -38.3318, "lng": 144.3261 } },
+    { "id": "gor-3", "label": "Apollo Bay", "coordinates": { "lat": -38.7594, "lng": 143.672 } },
+    { "id": "gor-4", "label": "Twelve Apostles", "coordinates": { "lat": -38.6655, "lng": 143.1047 } },
+    { "id": "gor-5", "label": "Warrnambool", "coordinates": { "lat": -38.3818, "lng": 142.4878 } }
+  ],
+  "distance": "151 mi",
+  "gradient": "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+  "emoji": "🗻"
+}

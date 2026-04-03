@@ -1,0 +1,15 @@
+{
+  "id": "swiss-alpine",
+  "name": "Swiss Alpine Pass",
+  "description": "Mountain passes, valleys, and dramatic elevation through the Alps.",
+  "waypoints": [
+    { "id": "sa-1", "label": "Zurich", "coordinates": { "lat": 47.3769, "lng": 8.5417 } },
+    { "id": "sa-2", "label": "Lucerne", "coordinates": { "lat": 47.0502, "lng": 8.3093 } },
+    { "id": "sa-3", "label": "Interlaken", "coordinates": { "lat": 46.6863, "lng": 7.8632 } },
+    { "id": "sa-4", "label": "Brig", "coordinates": { "lat": 46.3146, "lng": 7.9879 } },
+    { "id": "sa-5", "label": "Zermatt", "coordinates": { "lat": 46.0207, "lng": 7.7491 } }
+  ],
+  "distance": "186 mi",
+  "gradient": "linear-gradient(135deg, #10b981, #059669)",
+  "emoji": "🏔️"
+}

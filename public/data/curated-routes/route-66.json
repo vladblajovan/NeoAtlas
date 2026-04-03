@@ -1,0 +1,17 @@
+{
+  "id": "route-66",
+  "name": "Route 66",
+  "description": "The classic American road trip through the heartland, deserts, and into California.",
+  "waypoints": [
+    { "id": "r66-1", "label": "Chicago", "coordinates": { "lat": 41.8781, "lng": -87.6298 } },
+    { "id": "r66-2", "label": "St. Louis", "coordinates": { "lat": 38.627, "lng": -90.1994 } },
+    { "id": "r66-3", "label": "Oklahoma City", "coordinates": { "lat": 35.4676, "lng": -97.5164 } },
+    { "id": "r66-4", "label": "Amarillo", "coordinates": { "lat": 35.222, "lng": -101.8313 } },
+    { "id": "r66-5", "label": "Albuquerque", "coordinates": { "lat": 35.0844, "lng": -106.6504 } },
+    { "id": "r66-6", "label": "Flagstaff", "coordinates": { "lat": 35.1983, "lng": -111.6513 } },
+    { "id": "r66-7", "label": "Los Angeles", "coordinates": { "lat": 34.0522, "lng": -118.2437 } }
+  ],
+  "distance": "2,451 mi",
+  "gradient": "linear-gradient(135deg, #f59e0b, #d97706)",
+  "emoji": "🏜️"
+}
