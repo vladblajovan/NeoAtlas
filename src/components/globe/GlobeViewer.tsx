@@ -5,6 +5,7 @@ import {
   SceneMode,
   defined,
   Math as CesiumMath,
+  createGooglePhotorealistic3DTileset,
 } from 'cesium';
 import { useFlightStore } from '../../store/useFlightStore';
 import { initFlightController } from '../../flight/FlightController';
@@ -16,10 +17,9 @@ export default function GlobeViewer() {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    // Reuse existing viewer if StrictMode re-mounts
     if (viewerRef.current) {
       if (!viewerRef.current.isDestroyed()) {
-        return; // viewer still alive, nothing to do
+        return;
       }
       viewerRef.current = null;
     }
@@ -42,21 +42,22 @@ export default function GlobeViewer() {
 
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
-    // Aggressively load high-res tiles — lower value = more detail (default is 2)
-    viewer.scene.globe.maximumScreenSpaceError = 0.8;
-
-    // Preload surrounding and parent tiles for smoother flythrough
+    // Globe settings for when 3D tiles don't cover an area (fallback)
+    viewer.scene.globe.maximumScreenSpaceError = 1.0;
     viewer.scene.globe.preloadSiblings = true;
     viewer.scene.globe.preloadAncestors = true;
-
-    // Larger tile cache so tiles stay loaded when revisiting areas
     viewer.scene.globe.tileCacheSize = 1000;
-
-    // Better lighting on terrain slopes
     viewer.scene.globe.enableLighting = true;
 
-    // Load more tiles per frame for faster detail pop-in
-    viewer.scene.globe.loadingDescendantLimit = 8;
+    // Add Google Photorealistic 3D Tiles — same data as Google Earth
+    // Provides accurate roads, buildings, and terrain without distortion
+    createGooglePhotorealistic3DTileset().then((tileset) => {
+      viewer.scene.primitives.add(tileset);
+      // Hide the base globe imagery where 3D tiles are available
+      viewer.scene.globe.show = true; // keep globe for areas without 3D tile coverage
+    }).catch((err) => {
+      console.warn('NeoAtlas: Google 3D Tiles not available, using default terrain:', err);
+    });
 
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;
@@ -77,9 +78,6 @@ export default function GlobeViewer() {
     (window as any).__cesiumViewer = viewer;
 
     initFlightController(viewer);
-
-    // Don't destroy the viewer on StrictMode unmount — it's a heavy resource.
-    // It will be cleaned up when the page unloads.
   }, []);
 
   return <div ref={containerRef} className="w-full h-full" />;
