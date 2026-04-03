@@ -13,7 +13,7 @@ npm install
 npx vite
 ```
 
-Open http://localhost:5173 in your browser.
+Open the URL shown in the terminal (usually http://localhost:5173).
 
 A Cesium Ion token is included in the `.env` file. To use your own, replace the value in `.env` — get a free token at https://ion.cesium.com/tokens (needs "assets:read" and "geocode" scopes).
 
