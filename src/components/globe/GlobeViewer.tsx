@@ -42,14 +42,21 @@ export default function GlobeViewer() {
 
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
-    // Higher terrain/imagery detail — lower value = more detail (default is 2)
-    viewer.scene.globe.maximumScreenSpaceError = 1.5;
+    // Aggressively load high-res tiles — lower value = more detail (default is 2)
+    viewer.scene.globe.maximumScreenSpaceError = 0.8;
 
-    // Preload tiles in the flight direction for smoother flythrough
+    // Preload surrounding and parent tiles for smoother flythrough
     viewer.scene.globe.preloadSiblings = true;
+    viewer.scene.globe.preloadAncestors = true;
+
+    // Larger tile cache so tiles stay loaded when revisiting areas
+    viewer.scene.globe.tileCacheSize = 1000;
 
     // Better lighting on terrain slopes
     viewer.scene.globe.enableLighting = true;
+
+    // Load more tiles per frame for faster detail pop-in
+    viewer.scene.globe.loadingDescendantLimit = 8;
 
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;
