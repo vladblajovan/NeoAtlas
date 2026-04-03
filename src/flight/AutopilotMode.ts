@@ -16,6 +16,8 @@ let onMouseMove: ((e: MouseEvent) => void) | null = null;
 let onMouseDown: ((e: MouseEvent) => void) | null = null;
 let onMouseUp: ((e: MouseEvent) => void) | null = null;
 let isDragging = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
 
 export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   stopAutopilot();
@@ -43,16 +45,23 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
 
   // Mouse drag = look around (tilt + pan heading)
   onMouseDown = (e: MouseEvent) => {
-    if (e.button === 0 || e.button === 2) isDragging = true;
+    if (e.button === 0 || e.button === 2) {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    }
   };
   onMouseUp = () => {
     isDragging = false;
   };
   onMouseMove = (e: MouseEvent) => {
     if (!isDragging) return;
-    headingOffset = ((headingOffset + e.movementX * 0.3) + 360) % 360;
-    // Clamp pitch so user can look up or down but not flip
-    pitchOffset = Math.max(-60, Math.min(30, pitchOffset - e.movementY * 0.3));
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    headingOffset = ((headingOffset + dx * 0.3) + 360) % 360;
+    pitchOffset = Math.max(-60, Math.min(30, pitchOffset - dy * 0.3));
   };
 
   viewer.canvas.addEventListener('mousedown', onMouseDown);
