@@ -14,7 +14,15 @@ export default function GlobeViewer() {
   const viewerRef = useRef<CesiumViewer | null>(null);
 
   useEffect(() => {
-    if (!containerRef.current || viewerRef.current) return;
+    if (!containerRef.current) return;
+
+    // Reuse existing viewer if StrictMode re-mounts
+    if (viewerRef.current) {
+      if (!viewerRef.current.isDestroyed()) {
+        return; // viewer still alive, nothing to do
+      }
+      viewerRef.current = null;
+    }
 
     const viewer = new CesiumViewer(containerRef.current, {
       terrain: Terrain.fromWorldTerrain(),
@@ -32,10 +40,8 @@ export default function GlobeViewer() {
       navigationHelpButton: false,
     });
 
-    // Enable terrain depth testing so objects behind terrain are occluded
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
-    // Track camera position in flight store
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;
       if (defined(cartographic)) {
@@ -56,12 +62,8 @@ export default function GlobeViewer() {
 
     initFlightController(viewer);
 
-    return () => {
-      destroyFlightController();
-      viewer.destroy();
-      viewerRef.current = null;
-      (window as any).__cesiumViewer = undefined;
-    };
+    // Don't destroy the viewer on StrictMode unmount — it's a heavy resource.
+    // It will be cleaned up when the page unloads.
   }, []);
 
   return <div ref={containerRef} className="w-full h-full" />;

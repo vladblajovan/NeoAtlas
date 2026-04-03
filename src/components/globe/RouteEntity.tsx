@@ -14,9 +14,8 @@ export default function RouteEntity() {
 
   useEffect(() => {
     const viewer = (window as any).__cesiumViewer;
-    if (!viewer) return;
+    if (!viewer || viewer.isDestroyed()) return;
 
-    // Remove existing route entity
     const existing = viewer.entities.getById('active-route');
     if (existing) viewer.entities.remove(existing);
 
@@ -33,6 +32,7 @@ export default function RouteEntity() {
     }
 
     return () => {
+      if (viewer.isDestroyed()) return;
       const entity = viewer.entities.getById('active-route');
       if (entity) viewer.entities.remove(entity);
     };

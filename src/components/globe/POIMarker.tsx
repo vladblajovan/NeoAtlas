@@ -14,7 +14,7 @@ export default function POIMarkers() {
 
   useEffect(() => {
     const viewer = (window as any).__cesiumViewer;
-    if (!viewer) return;
+    if (!viewer || viewer.isDestroyed()) return;
 
     const toRemove = viewer.entities.values.filter((e: any) => e.id?.startsWith('poi-'));
     toRemove.forEach((e: any) => viewer.entities.remove(e));
@@ -46,6 +46,7 @@ export default function POIMarkers() {
     });
 
     return () => {
+      if (viewer.isDestroyed()) return;
       const remaining = viewer.entities.values.filter((e: any) => e.id?.startsWith('poi-'));
       remaining.forEach((e: any) => viewer.entities.remove(e));
     };
