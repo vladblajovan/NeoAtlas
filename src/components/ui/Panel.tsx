@@ -18,7 +18,7 @@ export default function Panel({ title, children, onClose }: PanelProps) {
           <X size={16} />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-4">{children}</div>
+      <div className="flex-1 overflow-y-auto p-4 pb-24">{children}</div>
     </div>
   );
 }
