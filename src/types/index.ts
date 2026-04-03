@@ -68,4 +68,4 @@ export interface CameraState {
 
 export type PanelId = 'search' | 'route-builder' | 'curated-routes' | 'poi-list' | null;
 
-export type SpeedMultiplier = 0.5 | 1 | 2 | 4;
+export type SpeedMultiplier = 0.5 | 1 | 2 | 4 | 6 | 8 | 10;

@@ -1,4 +1,4 @@
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Pause, Play, Minus, Plus } from 'lucide-react';
 import { useFlightStore } from '../../store/useFlightStore';
 import { formatCoords, cardinalDirection } from '../../utils/geo';
 import ProgressBar from './ProgressBar';
@@ -14,7 +14,7 @@ export default function FlightHUD() {
 
   if (mode === 'free-explore') return null;
 
-  const speeds: SpeedMultiplier[] = [0.5, 1, 2, 4];
+  const speeds: SpeedMultiplier[] = [0.5, 1, 2, 4, 6, 8, 10];
   const nextSpeed = () => {
     const idx = speeds.indexOf(speed);
     if (idx < speeds.length - 1) setSpeed(speeds[idx + 1]);
@@ -63,20 +63,33 @@ export default function FlightHUD() {
           </div>
 
           {mode === 'autopilot' && (
-            <div className="flex items-center gap-2">
-              <button onClick={prevSpeed} className="text-slate-500 hover:text-white transition-colors">
-                <SkipBack size={16} />
-              </button>
+            <div className="flex items-center gap-3">
+              {/* Play/Pause */}
               <button
                 onClick={togglePlay}
                 className="bg-blue-600 rounded-full w-9 h-9 flex items-center justify-center hover:bg-blue-700 transition-colors"
               >
                 {isPlaying ? <Pause size={14} className="text-white" /> : <Play size={14} className="text-white ml-0.5" />}
               </button>
-              <button onClick={nextSpeed} className="text-slate-500 hover:text-white transition-colors">
-                <SkipForward size={16} />
-              </button>
-              <span className="text-slate-400 text-xs ml-1">{speed}x</span>
+
+              {/* Speed controls */}
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={prevSpeed}
+                  disabled={speed <= 0.5}
+                  className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30 disabled:hover:text-slate-400 disabled:hover:bg-transparent"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="text-slate-300 text-xs font-medium w-8 text-center">{speed}x</span>
+                <button
+                  onClick={nextSpeed}
+                  disabled={speed >= 10}
+                  className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30 disabled:hover:text-slate-400 disabled:hover:bg-transparent"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
             </div>
           )}
         </div>
