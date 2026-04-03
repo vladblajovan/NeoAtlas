@@ -5,9 +5,11 @@ import {
 } from 'cesium';
 import type { Coordinates, RoutePoint } from '../types';
 
+const MAX_SAMPLES = 500;
+
 export async function sampleRouteElevations(
   geometry: Coordinates[],
-  intervalMeters: number = 50
+  _intervalMeters: number = 200
 ): Promise<RoutePoint[]> {
   const viewer = (window as any).__cesiumViewer;
   if (!viewer?.terrainProvider) {
@@ -20,7 +22,12 @@ export async function sampleRouteElevations(
 
   const line = lineString(geometry.map((p) => [p.lng, p.lat]));
   const totalLength = turfLength(line, { units: 'meters' });
-  const numSamples = Math.max(Math.floor(totalLength / intervalMeters), 2);
+
+  // Adaptive: cap at MAX_SAMPLES to keep terrain queries fast
+  const numSamples = Math.min(
+    Math.max(Math.floor(totalLength / _intervalMeters), 2),
+    MAX_SAMPLES
+  );
 
   const sampled: Coordinates[] = [];
   for (let i = 0; i <= numSamples; i++) {
@@ -34,13 +41,16 @@ export async function sampleRouteElevations(
     Cartographic.fromDegrees(p.lng, p.lat)
   );
 
-  const batchSize = 100;
-  const results: Cartographic[] = [];
+  // Query terrain in parallel batches
+  const batchSize = 200;
+  const batchPromises: Promise<Cartographic[]>[] = [];
   for (let i = 0; i < cartographics.length; i += batchSize) {
     const batch = cartographics.slice(i, i + batchSize);
-    const elevated = await sampleTerrainMostDetailed(viewer.terrainProvider, batch);
-    results.push(...elevated);
+    batchPromises.push(sampleTerrainMostDetailed(viewer.terrainProvider, batch));
   }
+
+  const batchResults = await Promise.all(batchPromises);
+  const results = batchResults.flat();
 
   return results.map((c) => ({
     lat: CesiumMath.toDegrees(c.latitude),
