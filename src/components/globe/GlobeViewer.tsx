@@ -53,8 +53,8 @@ export default function GlobeViewer() {
     // Provides accurate roads, buildings, and terrain without distortion
     createGooglePhotorealistic3DTileset().then((tileset) => {
       viewer.scene.primitives.add(tileset);
-      // Hide the base globe imagery where 3D tiles are available
-      viewer.scene.globe.show = true; // keep globe for areas without 3D tile coverage
+      // Hide the base globe — 3D tiles include their own ground surface
+      viewer.scene.globe.show = false;
     }).catch((err) => {
       console.warn('NeoAtlas: Google 3D Tiles not available, using default terrain:', err);
     });
