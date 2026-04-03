@@ -14,7 +14,7 @@ export default function FlightHUD() {
 
   if (mode === 'free-explore') return null;
 
-  const speeds: SpeedMultiplier[] = [0.5, 1, 2, 4, 6, 8, 10];
+  const speeds: SpeedMultiplier[] = [0.5, 1, 2, 4, 6, 8, 10, 25, 50, 100];
   const nextSpeed = () => {
     const idx = speeds.indexOf(speed);
     if (idx < speeds.length - 1) setSpeed(speeds[idx + 1]);
@@ -84,7 +84,7 @@ export default function FlightHUD() {
                 <span className="text-slate-300 text-xs font-medium w-8 text-center">{speed}x</span>
                 <button
                   onClick={nextSpeed}
-                  disabled={speed >= 10}
+                  disabled={speed >= 100}
                   className="w-6 h-6 rounded flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-30 disabled:hover:text-slate-400 disabled:hover:bg-transparent"
                 >
                   <Plus size={14} />

@@ -8,9 +8,14 @@ export interface CameraPathData {
   cumulativeDistances: number[];
   totalDistance: number;
   altitudeOffset: number;
+  verticalExaggeration: number;
 }
 
-export function buildCameraPath(points: RoutePoint[], altitudeOffset: number): CameraPathData {
+export function buildCameraPath(
+  points: RoutePoint[],
+  altitudeOffset: number,
+  verticalExaggeration: number = 1.5
+): CameraPathData {
   const cumulativeDistances: number[] = [0];
   const headings: number[] = [];
 
@@ -31,6 +36,7 @@ export function buildCameraPath(points: RoutePoint[], altitudeOffset: number): C
     cumulativeDistances,
     totalDistance: cumulativeDistances[cumulativeDistances.length - 1],
     altitudeOffset,
+    verticalExaggeration,
   };
 }
 
@@ -64,6 +70,6 @@ export function sampleCameraPath(path: CameraPathData, t: number): CameraState {
       path.headings[Math.min(segIndex + 1, path.headings.length - 1)],
       segT
     ),
-    pitch: -15,
+    pitch: -35,
   };
 }

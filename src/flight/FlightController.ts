@@ -26,13 +26,13 @@ export function initFlightController(viewer: Viewer) {
         return;
       }
       if (e.key === 'ArrowRight') {
-        const speeds: (0.5 | 1 | 2 | 4 | 6 | 8 | 10)[] = [0.5, 1, 2, 4, 6, 8, 10];
+        const speeds: (0.5 | 1 | 2 | 4 | 6 | 8 | 10 | 25 | 50 | 100)[] = [0.5, 1, 2, 4, 6, 8, 10, 25, 50, 100];
         const idx = speeds.indexOf(state.speed);
         if (idx < speeds.length - 1) state.setSpeed(speeds[idx + 1]);
         return;
       }
       if (e.key === 'ArrowLeft') {
-        const speeds: (0.5 | 1 | 2 | 4 | 6 | 8 | 10)[] = [0.5, 1, 2, 4, 6, 8, 10];
+        const speeds: (0.5 | 1 | 2 | 4 | 6 | 8 | 10 | 25 | 50 | 100)[] = [0.5, 1, 2, 4, 6, 8, 10, 25, 50, 100];
         const idx = speeds.indexOf(state.speed);
         if (idx > 0) state.setSpeed(speeds[idx - 1]);
         return;

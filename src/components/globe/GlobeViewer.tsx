@@ -7,7 +7,7 @@ import {
   Math as CesiumMath,
 } from 'cesium';
 import { useFlightStore } from '../../store/useFlightStore';
-import { initFlightController, destroyFlightController } from '../../flight/FlightController';
+import { initFlightController } from '../../flight/FlightController';
 
 export default function GlobeViewer() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,8 +42,8 @@ export default function GlobeViewer() {
 
     viewer.scene.globe.depthTestAgainstTerrain = true;
 
-    // Exaggerate terrain height for more dramatic visuals during flythrough
-    viewer.scene.verticalExaggeration = 1.5;
+    // No vertical exaggeration — real terrain elevation is sufficient,
+    // and exaggeration causes route polyline to clip through terrain.
 
     viewer.camera.changed.addEventListener(() => {
       const cartographic = viewer.camera.positionCartographic;

@@ -1,28 +1,31 @@
-import { Cartesian3, Math as CesiumMath, HeadingPitchRoll } from 'cesium';
+import {
+  Cartesian3,
+  Math as CesiumMath,
+  HeadingPitchRoll,
+  Cartographic,
+  ScreenSpaceEventHandler,
+  ScreenSpaceEventType,
+  KeyboardEventModifier,
+} from 'cesium';
 import type { Viewer } from 'cesium';
 import { sampleCameraPath, type CameraPathData } from './CameraPath';
 import { useFlightStore } from '../store/useFlightStore';
 
 let animationFrameId: number | null = null;
 let lastTimestamp: number | null = null;
+let handler: ScreenSpaceEventHandler | null = null;
 
 // User-adjustable offsets during autopilot
-let pitchOffset = 0; // degrees added to base pitch (-15°)
-let altitudeOffset = 0; // meters added to path altitude
-let headingOffset = 0; // degrees added to path heading
+let pitchOffset = 0;
+let altitudeOffset = 0;
+let headingOffset = 0;
 
-let onWheel: ((e: WheelEvent) => void) | null = null;
-let onMouseMove: ((e: MouseEvent) => void) | null = null;
-let onMouseDown: ((e: MouseEvent) => void) | null = null;
-let onMouseUp: ((e: MouseEvent) => void) | null = null;
-let isDragging = false;
-let lastMouseX = 0;
-let lastMouseY = 0;
+const BASE_ALTITUDE_ABOVE_GROUND = 100; // meters above terrain
 
 export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   stopAutopilot();
 
-  // Disable Cesium's built-in controls — we handle input ourselves
+  // Disable Cesium's built-in camera controls
   const controller = viewer.scene.screenSpaceCameraController;
   controller.enableRotate = false;
   controller.enableTranslate = false;
@@ -34,43 +37,81 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   pitchOffset = 0;
   altitudeOffset = 0;
   headingOffset = 0;
-  isDragging = false;
 
-  // Scroll wheel = adjust altitude
-  onWheel = (e: WheelEvent) => {
-    e.preventDefault();
-    altitudeOffset = Math.max(-40, altitudeOffset - e.deltaY * 0.5);
-  };
-  viewer.canvas.addEventListener('wheel', onWheel, { passive: false });
+  // Use Cesium's own ScreenSpaceEventHandler for reliable input on the canvas
+  handler = new ScreenSpaceEventHandler(viewer.canvas);
 
-  // Mouse drag = look around (tilt + pan heading)
-  onMouseDown = (e: MouseEvent) => {
-    if (e.button === 0 || e.button === 2) {
-      isDragging = true;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-    }
-  };
-  onMouseUp = () => {
-    isDragging = false;
-  };
-  onMouseMove = (e: MouseEvent) => {
-    if (!isDragging) return;
-    const dx = e.clientX - lastMouseX;
-    const dy = e.clientY - lastMouseY;
-    lastMouseX = e.clientX;
-    lastMouseY = e.clientY;
-    headingOffset = ((headingOffset + dx * 0.3) + 360) % 360;
+  // Left drag = look around
+  let dragStart: { x: number; y: number } | null = null;
+
+  handler.setInputAction((movement: any) => {
+    dragStart = { x: movement.position.x, y: movement.position.y };
+  }, ScreenSpaceEventType.LEFT_DOWN);
+
+  handler.setInputAction(() => {
+    dragStart = null;
+  }, ScreenSpaceEventType.LEFT_UP);
+
+  handler.setInputAction((movement: any) => {
+    if (!dragStart) return;
+    const dx = movement.endPosition.x - movement.startPosition.x;
+    const dy = movement.endPosition.y - movement.startPosition.y;
+    headingOffset += dx * 0.3;
+    pitchOffset = Math.max(-60, Math.min(30, pitchOffset - dy * 0.3));
+  }, ScreenSpaceEventType.MOUSE_MOVE);
+
+  // Right drag = also look around
+  handler.setInputAction((movement: any) => {
+    dragStart = { x: movement.position.x, y: movement.position.y };
+  }, ScreenSpaceEventType.RIGHT_DOWN);
+
+  handler.setInputAction(() => {
+    dragStart = null;
+  }, ScreenSpaceEventType.RIGHT_UP);
+
+  // Ctrl + left drag = also look around (matches Cesium's tilt gesture)
+  handler.setInputAction((movement: any) => {
+    dragStart = { x: movement.position.x, y: movement.position.y };
+  }, ScreenSpaceEventType.LEFT_DOWN, KeyboardEventModifier.CTRL);
+
+  handler.setInputAction(() => {
+    dragStart = null;
+  }, ScreenSpaceEventType.LEFT_UP, KeyboardEventModifier.CTRL);
+
+  // Register move handlers for all modifier combos so drag works regardless of held key
+  const lookAroundMove = (movement: any) => {
+    if (!dragStart) return;
+    const dx = movement.endPosition.x - movement.startPosition.x;
+    const dy = movement.endPosition.y - movement.startPosition.y;
+    headingOffset += dx * 0.3;
     pitchOffset = Math.max(-60, Math.min(30, pitchOffset - dy * 0.3));
   };
+  const lookAroundDown = (movement: any) => {
+    dragStart = { x: movement.position.x, y: movement.position.y };
+  };
+  const lookAroundUp = () => {
+    dragStart = null;
+  };
 
-  viewer.canvas.addEventListener('mousedown', onMouseDown);
-  document.addEventListener('mouseup', onMouseUp);
-  document.addEventListener('mousemove', onMouseMove);
+  // Ctrl + click (on Mac this fires as right-click, already handled above)
+  handler.setInputAction(lookAroundDown, ScreenSpaceEventType.LEFT_DOWN, KeyboardEventModifier.CTRL);
+  handler.setInputAction(lookAroundUp, ScreenSpaceEventType.LEFT_UP, KeyboardEventModifier.CTRL);
+  handler.setInputAction(lookAroundMove, ScreenSpaceEventType.MOUSE_MOVE, KeyboardEventModifier.CTRL);
 
-  // Prevent context menu on right-click drag
-  const onContext = (e: Event) => e.preventDefault();
-  viewer.canvas.addEventListener('contextmenu', onContext);
+  // Middle mouse button
+  handler.setInputAction(lookAroundDown, ScreenSpaceEventType.MIDDLE_DOWN);
+  handler.setInputAction(lookAroundUp, ScreenSpaceEventType.MIDDLE_UP);
+
+  // Scroll = altitude
+  handler.setInputAction((delta: number) => {
+    altitudeOffset = Math.max(-150, altitudeOffset + delta * 0.02);
+  }, ScreenSpaceEventType.WHEEL);
+
+  // Pinch zoom for trackpad
+  handler.setInputAction((movement: any) => {
+    const diff = movement.distance.endPosition.y - movement.distance.startPosition.y;
+    altitudeOffset = Math.max(-150, altitudeOffset + diff * 0.5);
+  }, ScreenSpaceEventType.PINCH_MOVE);
 
   const baseSpeedKmPerSec = 0.0167; // ~60 km/h
 
@@ -78,7 +119,7 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
     const state = useFlightStore.getState();
 
     if (!state.isPlaying) {
-      lastTimestamp = null; // reset so delta doesn't accumulate while paused
+      lastTimestamp = null;
       animationFrameId = requestAnimationFrame(tick);
       return;
     }
@@ -100,8 +141,19 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
 
     const sample = sampleCameraPath(cameraPath, newProgress);
 
-    // Apply user offsets on top of the autopilot path
-    const finalAltitude = sample.altitude + altitudeOffset;
+    // Query real-time terrain height from the globe at current position
+    const terrainHeight = viewer.scene.globe.getHeight(
+      Cartographic.fromDegrees(sample.lng, sample.lat)
+    );
+
+    // Use whichever is higher: pre-sampled elevation or real-time terrain
+    const groundLevel = Math.max(
+      terrainHeight ?? 0,
+      sample.altitude - cameraPath.altitudeOffset // raw elevation from path
+    );
+
+    const finalAltitude = groundLevel + BASE_ALTITUDE_ABOVE_GROUND + altitudeOffset;
+
     const finalHeading = sample.heading + headingOffset;
     const finalPitch = sample.pitch + pitchOffset;
 
@@ -130,11 +182,6 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
   }
 
   animationFrameId = requestAnimationFrame(tick);
-
-  // Return cleanup for context menu listener
-  (stopAutopilot as any).__contextCleanup = () => {
-    viewer.canvas.removeEventListener('contextmenu', onContext);
-  };
 }
 
 export function stopAutopilot() {
@@ -144,26 +191,8 @@ export function stopAutopilot() {
   }
   lastTimestamp = null;
 
-  if (onWheel) {
-    // Canvas ref may not be available, but we need to try
-    document.querySelectorAll('canvas').forEach((c) => c.removeEventListener('wheel', onWheel!));
-    onWheel = null;
+  if (handler) {
+    handler.destroy();
+    handler = null;
   }
-  if (onMouseDown) {
-    document.querySelectorAll('canvas').forEach((c) => c.removeEventListener('mousedown', onMouseDown!));
-    onMouseDown = null;
-  }
-  if (onMouseUp) {
-    document.removeEventListener('mouseup', onMouseUp);
-    onMouseUp = null;
-  }
-  if (onMouseMove) {
-    document.removeEventListener('mousemove', onMouseMove);
-    onMouseMove = null;
-  }
-  if ((stopAutopilot as any).__contextCleanup) {
-    (stopAutopilot as any).__contextCleanup();
-    (stopAutopilot as any).__contextCleanup = null;
-  }
-  isDragging = false;
 }
