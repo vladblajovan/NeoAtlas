@@ -5,7 +5,6 @@ import { useUIStore } from '../../store/useUIStore';
 import { useRouteStore } from '../../store/useRouteStore';
 import { useFlightStore } from '../../store/useFlightStore';
 import { calculateRoute } from '../../services/routing';
-import { sampleRouteElevations } from '../../services/terrain';
 import { discoverPOIs } from '../../services/pois';
 import { buildCameraPath } from '../../flight/CameraPath';
 import { setCameraPath, switchMode } from '../../flight/FlightController';
@@ -55,10 +54,9 @@ export default function CuratedRoutes() {
         };
         setActiveRoute(route);
 
-        const routePoints = await sampleRouteElevations(result.geometry, 200);
-        const cameraPath = buildCameraPath(routePoints, 50);
+        // Build camera path directly from route geometry
+        const cameraPath = buildCameraPath(result.geometry);
         setCameraPath(cameraPath);
-        setActiveRoute({ ...route, routePoints });
 
         discoverPOIs(result.geometry).then(setPois);
 

@@ -7,7 +7,6 @@ import { useRouteStore } from '../../store/useRouteStore';
 import { useFlightStore } from '../../store/useFlightStore';
 import { searchPlaces } from '../../services/geocoding';
 import { calculateRoute } from '../../services/routing';
-import { sampleRouteElevations } from '../../services/terrain';
 import { buildCameraPath } from '../../flight/CameraPath';
 import { setCameraPath, switchMode } from '../../flight/FlightController';
 import { discoverPOIs } from '../../services/pois';
@@ -77,24 +76,21 @@ export default function RouteBuilder() {
     });
   };
 
-  const handleFly = useCallback(async () => {
+  const handleFly = useCallback(() => {
     if (!activeRoute) return;
     const viewer = (window as any).__cesiumViewer;
     if (!viewer) return;
 
-    setCalculating(true);
-    const routePoints = await sampleRouteElevations(activeRoute.geometry, 200);
-    const cameraPath = buildCameraPath(routePoints, 50);
+    // Build camera path directly from route geometry — no terrain pre-sampling needed
+    const cameraPath = buildCameraPath(activeRoute.geometry);
     setCameraPath(cameraPath);
-    setActiveRoute({ ...activeRoute, routePoints });
 
     useFlightStore.getState().setProgress(0);
     switchMode(viewer, 'autopilot');
     useFlightStore.getState().setPlay(true);
 
-    setCalculating(false);
     setActivePanel(null);
-  }, [activeRoute, setActiveRoute, setActivePanel]);
+  }, [activeRoute, setActivePanel]);
 
   const formatDistance = (meters: number) => {
     const mi = meters / 1609.34;

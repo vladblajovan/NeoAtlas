@@ -144,15 +144,13 @@ export function startAutopilot(viewer: Viewer, cameraPath: CameraPathData) {
 
     const sample = sampleCameraPath(cameraPath, newProgress);
 
-    // Query real-time terrain height from the globe at current position
+    // Query real-time terrain height at current position
     const terrainHeight = viewer.scene.globe.getHeight(
       Cartographic.fromDegrees(sample.lng, sample.lat)
     );
 
-    // Use whichever is higher: real-time terrain or pre-sampled elevation
-    const rawElevation = sample.altitude - cameraPath.altitudeOffset;
-    const groundLevel = Math.max(terrainHeight ?? rawElevation, rawElevation);
-
+    // Use terrain height if available, otherwise a safe default
+    const groundLevel = terrainHeight ?? 0;
     const targetAltitude = groundLevel + BASE_ALTITUDE_ABOVE_GROUND + altitudeOffset;
 
     // Smooth altitude transitions to prevent jarring jumps

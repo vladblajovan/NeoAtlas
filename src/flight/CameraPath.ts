@@ -1,21 +1,19 @@
 import { bearing as geoBearing, distanceKm } from '../utils/geo';
 import { lerp, lerpAngle, clamp } from '../utils/interpolation';
-import type { RoutePoint, CameraState } from '../types';
+import type { Coordinates, CameraState } from '../types';
 
 export interface CameraPathData {
-  points: RoutePoint[];
+  points: Coordinates[];
   headings: number[];
   cumulativeDistances: number[];
   totalDistance: number;
-  altitudeOffset: number;
-  verticalExaggeration: number;
 }
 
-export function buildCameraPath(
-  points: RoutePoint[],
-  altitudeOffset: number,
-  verticalExaggeration: number = 1.5
-): CameraPathData {
+/**
+ * Build a camera path directly from the route geometry (all points).
+ * No resampling — follows every curve of the original route.
+ */
+export function buildCameraPath(points: Coordinates[]): CameraPathData {
   const cumulativeDistances: number[] = [0];
   const headings: number[] = [];
 
@@ -24,9 +22,10 @@ export function buildCameraPath(
     cumulativeDistances.push(cumulativeDistances[i - 1] + d);
   }
 
+  // Compute smoothed headings (bearing from prev to next for each point)
   for (let i = 0; i < points.length; i++) {
-    const next = i < points.length - 1 ? i + 1 : i;
-    const prev = i > 0 ? i - 1 : i;
+    const next = Math.min(i + 1, points.length - 1);
+    const prev = Math.max(i - 1, 0);
     headings.push(geoBearing(points[prev].lat, points[prev].lng, points[next].lat, points[next].lng));
   }
 
@@ -35,23 +34,27 @@ export function buildCameraPath(
     headings,
     cumulativeDistances,
     totalDistance: cumulativeDistances[cumulativeDistances.length - 1],
-    altitudeOffset,
-    verticalExaggeration,
   };
 }
 
+/**
+ * Sample the camera path at progress t (0-1).
+ * Returns lat/lng/heading on the route. Altitude is handled by the autopilot
+ * using real-time terrain queries.
+ */
 export function sampleCameraPath(path: CameraPathData, t: number): CameraState {
   const clamped = clamp(t, 0, 1);
   const targetDist = clamped * path.totalDistance;
 
-  let segIndex = 0;
-  for (let i = 1; i < path.cumulativeDistances.length; i++) {
-    if (path.cumulativeDistances[i] >= targetDist) {
-      segIndex = i - 1;
-      break;
-    }
-    segIndex = i - 1;
+  // Binary search for the segment
+  let lo = 0;
+  let hi = path.cumulativeDistances.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (path.cumulativeDistances[mid] <= targetDist) lo = mid;
+    else hi = mid;
   }
+  const segIndex = lo;
 
   const segStart = path.cumulativeDistances[segIndex];
   const segEnd = path.cumulativeDistances[Math.min(segIndex + 1, path.points.length - 1)];
@@ -64,7 +67,7 @@ export function sampleCameraPath(path: CameraPathData, t: number): CameraState {
   return {
     lat: lerp(p1.lat, p2.lat, segT),
     lng: lerp(p1.lng, p2.lng, segT),
-    altitude: lerp(p1.elevation, p2.elevation, segT) + path.altitudeOffset,
+    altitude: 0, // altitude handled by autopilot via globe.getHeight()
     heading: lerpAngle(
       path.headings[segIndex],
       path.headings[Math.min(segIndex + 1, path.headings.length - 1)],
